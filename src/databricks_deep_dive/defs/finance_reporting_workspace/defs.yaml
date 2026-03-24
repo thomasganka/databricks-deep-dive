@@ -1,0 +1,53 @@
+type: dagster_databricks.DatabricksWorkspaceComponent
+
+attributes:
+  workspace:
+    host: "https://dbc-4a54e2ac-d284.cloud.databricks.com"
+    token: "{{ env('DATABRICKS_TOKEN') }}"
+  databricks_filter:
+    include_jobs:
+      job_ids:
+        - 598607595949340
+        - 745181689436568
+  assets_by_job_task_key:
+    finance_reporting_pipeline:
+      invoice_reconciliation:
+        - key: "finance/invoice_reconciliation"
+          description: "Automated invoice reconciliation from ERP events and legacy systems"
+          group_name: "finance"
+          kinds:
+            - "databricks"
+          deps:
+            - "raw_erp_events"
+            - "legacy_transaction_data"
+      payment_tracking:
+        - key: "finance/payment_tracking"
+          description: "Real-time payment status and collections tracking"
+          group_name: "finance"
+          kinds:
+            - "databricks"
+          deps:
+            - "raw_erp_events"
+            - "raw_crm_events"
+      financial_statements:
+        - key: "finance/financial_statements"
+          description: "Automated financial statement generation for monthly reporting"
+          group_name: "finance"
+          kinds:
+            - "databricks"
+          deps:
+            - "finance/invoice_reconciliation"
+            - "finance/payment_tracking"
+    customer_segments_aggregation:
+      customer_segments_aggregation:
+        - key: "finance_2/customer_segments_aggregation"
+          description: "Automated customer segments aggregation from ERP events and legacy systems"
+          group_name: "finance_2"
+          kinds:
+            - "databricks"
+          deps:
+            - "customer_analytics/customer_segments"
+  defs_state:
+    key: "finance_reporting_workspace"
+    management_type: LOCAL_FILESYSTEM
+    refresh_if_dev: true

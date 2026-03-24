@@ -1,0 +1,43 @@
+type: dagster_databricks.DatabricksWorkspaceComponent
+
+attributes:
+  workspace:
+    host: "https://dbc-4a54e2ac-d284.cloud.databricks.com"
+    token: "{{ env('DATABRICKS_TOKEN') }}"
+  databricks_filter:
+    include_jobs:
+      job_ids:
+        - 574510914715924
+  assets_by_job_task_key:
+    marketing_attribution_pipeline:
+      campaign_performance:
+        - key: "marketing/campaign_performance"
+          description: "Marketing campaign performance metrics from HubSpot and customer data"
+          group_name: "marketing"
+          kinds:
+            - "databricks"
+          deps:
+            - "hubspot_data"
+            - "customer_analytics/enriched_profiles"
+      attribution_model:
+        - key: "marketing/attribution_model"
+          description: "Multi-touch attribution model linking campaigns to revenue"
+          group_name: "marketing"
+          kinds:
+            - "databricks"
+          deps:
+            - "marketing/campaign_performance"
+            - "sales_analytics/order_fulfillment"
+      customer_lifetime_value:
+        - key: "marketing/customer_lifetime_value"
+          description: "Predictive customer lifetime value based on marketing touchpoints"
+          group_name: "marketing"
+          kinds:
+            - "databricks"
+          deps:
+            - "marketing/attribution_model"
+            - "customer_analytics/enriched_profiles"
+  defs_state:
+    key: "marketing_attribution_workspace"
+    management_type: LOCAL_FILESYSTEM
+    refresh_if_dev: true

@@ -1,0 +1,35 @@
+type: dagster_databricks.DatabricksWorkspaceComponent
+
+attributes:
+  workspace:
+    host: "https://dbc-4a54e2ac-d284.cloud.databricks.com"
+    token: "{{ env('DATABRICKS_TOKEN') }}"
+  databricks_filter:
+    include_jobs:
+      job_ids:
+        - 920916899574710
+  assets_by_job_task_key:
+    sales_analytics_pipeline:
+      order_fulfillment:
+        - key: "sales_analytics/order_fulfillment"
+          description: "Real-time order fulfillment tracking from ERP and Salesforce"
+          group_name: "sales_analytics"
+          kinds:
+            - "databricks"
+          deps:
+            - "raw_erp_events"
+            - "salesforce_data"
+            - "legacy_transaction_data"
+      revenue_forecasting:
+        - key: "sales_analytics/revenue_forecasting"
+          description: "Revenue forecasting model based on historical and pipeline data"
+          group_name: "sales_analytics"
+          kinds:
+            - "databricks"
+          deps:
+            - "sales_analytics/order_fulfillment"
+            - "salesforce_data"
+  defs_state:
+    key: "sales_analytics_workspace"
+    management_type: LOCAL_FILESYSTEM
+    refresh_if_dev: true

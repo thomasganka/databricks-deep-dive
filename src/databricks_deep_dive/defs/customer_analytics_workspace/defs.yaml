@@ -1,0 +1,34 @@
+type: dagster_databricks.DatabricksWorkspaceComponent
+
+attributes:
+  workspace:
+    host: "https://dbc-4a54e2ac-d284.cloud.databricks.com"
+    token: "{{ env('DATABRICKS_TOKEN') }}"
+  databricks_filter:
+    include_jobs:
+      job_ids:
+        - 159252960665645
+  assets_by_job_task_key:
+    customer_analytics_pipeline:
+      enrich_profiles:
+        - key: "customer_analytics/enriched_profiles"
+          description: "Customer profiles enriched with transaction history and behavior patterns"
+          group_name: "customer_analytics"
+          kinds:
+            - "databricks"
+          deps:
+            - "raw_erp_events"
+            - "raw_crm_events"
+            - "legacy_customer_data"
+      segment_customers:
+        - key: "customer_analytics/customer_segments"
+          description: "Customer segmentation for targeted marketing campaigns"
+          group_name: "customer_analytics"
+          kinds:
+            - "databricks"
+          deps:
+            - "customer_analytics/enriched_profiles"
+  defs_state:
+    key: "customer_analytics_workspace"
+    management_type: LOCAL_FILESYSTEM
+    refresh_if_dev: true
